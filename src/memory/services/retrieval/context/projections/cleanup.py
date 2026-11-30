@@ -127,18 +127,27 @@ class CleanupContextProjectionMixin:
                 continue
             if self._is_structural_import_reference(finding, symbol, edge, other):
                 continue
-            path = self._node_relative_path(other) or self._edge_relative_path(edge)
+            node_path = self._node_relative_path(other)
+            path = node_path or self._edge_relative_path(edge)
             if not path or self._is_generated_context_path(path):
                 continue
-            line_start, line_end = self._line_span(other)
-            if line_start is None:
-                line_start, line_end = self._edge_line_span(edge)
+            node_span = self._line_span(other)
+            line_start, line_end = node_span if node_span[0] is not None else self._edge_line_span(edge)
             if line_start is None:
                 continue
             read_kind = self._cleanup_reference_read_kind(edge, other, path)
             key = (read_kind, other.id)
             if key in seen:
                 continue
+            # Use the direct call when both edges describe the same source node.
+            if edge.type == "REFERENCES":
+                call = self.store.get_edge_by_pattern(edge.from_id, edge.to_id, "CALLS")
+                if call is not None and call.properties.get("status") != "archived":
+                    call_path = node_path or self._edge_relative_path(call)
+                    call_span = node_span if node_span[0] is not None else self._edge_line_span(call)
+                    if call_path == path and call_span[0] is not None:
+                        edge = call
+                        line_start, line_end = call_span
             seen.add(key)
             refs.append(
                 {

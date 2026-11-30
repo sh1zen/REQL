@@ -255,6 +255,8 @@ is always conservative and shows safe-remove findings plus medium-priority
 directory aggregate findings. `possibly_orphan_directory` groups multiple
 isolated code files under one containing directory with `file_count` and
 `files`, so cleanup review does not start from one suggestion per file.
+When a direct call and a generic reference connect the same nodes in the same
+file, the targeted read uses the active call as evidence.
 Validation-required findings remain available through explicit `FINDINGS`
 REQL statements rather than the removal-oriented context builder.
 

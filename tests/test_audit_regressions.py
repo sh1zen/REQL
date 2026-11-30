@@ -77,6 +77,14 @@ export function verifyWidget() { return processWidget(); }
                 node for node in graph.store.find_nodes_by_types(("StaticAnalysisFinding",))
                 if node.properties.get("symbol_name") == "processWidget"
             )
+            reference = next(
+                edge for edge in graph.store.get_edges(to_id=finding.properties["symbol_id"], type_="REFERENCES")
+                if edge.properties.get("source_file") == test_path
+            )
+            # Make the generic reference sort ahead of the call in the real store.
+            graph.store.remove_edge(reference.id)
+            reference.created_at = "2000-01-01T00:00:00+00:00"
+            graph.store.upsert_edge(reference)
             # Keep a prior finding visible alongside the newly indexed call so cleanup can check the reference.
             graph.store.update_node_fields(
                 finding.id, status="active",

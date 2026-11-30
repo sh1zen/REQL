@@ -44,10 +44,13 @@ $env:PYTHONPATH = "src"
 python -m mcp.server --read-only
 ```
 
-HTTP requires a Bearer key. This example binds only the local machine:
+Generate a Bearer key before you start the HTTP server. Bind to the loopback
+address for local access.
 
 ```bash
-REQL_MCP_API_KEY="change-this-key" reql-mcp --transport http --host 127.0.0.1 --port 8765 --read-only
+REQL_MCP_API_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+export REQL_MCP_API_KEY
+reql-mcp --transport http --host 127.0.0.1 --port 8765 --read-only
 ```
 
 `--api-key-env NAME` selects another environment variable; `--api-key` supplies
@@ -134,12 +137,15 @@ Client-specific configuration controls the server's working directory and permis
 HTTP uses the same JSON-RPC messages as stdio. POST sends a single message.
 Notifications receive an empty HTTP 202 response. GET on the MCP endpoint
 returns HTTP 405 because this transport responds with JSON to POST requests.
+Set `REQL_MCP_API_KEY` in the client shell to the key used by the server.
 
 ```bash
 curl -s http://127.0.0.1:8765/mcp \
-  -H "Authorization: Bearer change-this-key" \
+  -H @- \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"example","version":"1.0"}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"example","version":"1.0"}}}' <<EOF
+Authorization: Bearer ${REQL_MCP_API_KEY}
+EOF
 ```
 
 ## Claude Desktop

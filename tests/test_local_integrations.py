@@ -6,6 +6,7 @@ from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+from secrets import token_urlsafe
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -83,14 +84,16 @@ class LocalIntegrationTests(unittest.TestCase):
     def test_mcp_startup_resolves_file_environment_and_cli_settings(self) -> None:
         config = self.root / "reql.conf"
         config.write_text("mcp:\n  host: 192.0.2.5\n  port: 9000\n  max_depth: 4\n", encoding="utf-8")
+        api_key = token_urlsafe(32)
         environment = {
-            "REQL_MCP_API_KEY": "test-placeholder",
+            "REQL_MCP_API_KEY": api_key,
             "REQL_CONFIG_OVERRIDES": '{"mcp.max_depth":2,"mcp":{"port":9001,"max_depth":3}}',
         }
         with patch.dict(os.environ, environment, clear=True), patch("mcp.server.serve_http", return_value=0) as serve:
             self.assertEqual(server.main(["--transport", "http", "--config", str(config),
                                           "--port", "0", "--set", "mcp.max_depth=1", "--read-only"]), 0)
         self.assertEqual(serve.call_args.args, ("192.0.2.5", 0))
+        self.assertEqual(serve.call_args.kwargs["api_key"], api_key)
         self.assertEqual(serve.call_args.kwargs["limits"].max_depth, 1)
         self.assertFalse(serve.call_args.kwargs["include_write"])
         for key, value in (("port", -1), ("host", "invalid hostname"), ("max_depth", 6), ("max_text_chars", 79)):
@@ -150,6 +153,7 @@ class LocalIntegrationTests(unittest.TestCase):
 
     def test_both_mcp_transports_negotiate_versions_and_distinguish_errors(self) -> None:
         """Exercise the same frames over stdio and the HTTP handler without opening a socket."""
+        api_key = token_urlsafe(32)
         requests = [
             "{",
             json.dumps({"jsonrpc": "2.0", "id": 1, "method": ["ping"]}),
@@ -166,14 +170,14 @@ class LocalIntegrationTests(unittest.TestCase):
             self.assertEqual(server.serve(StringIO("\n".join(requests)), stdio, include_write=False), 0)
             frames = [json.loads(line) for line in stdio.getvalue().splitlines()]
             with patch("mcp.server.ThreadingHTTPServer") as create:
-                server.create_http_server("127.0.0.1", 0, api_key="test-placeholder", include_write=False)
+                server.create_http_server("127.0.0.1", 0, api_key=api_key, include_write=False)
             handler_class = create.call_args.args[1]
             for request, frame in zip(requests, frames):
                 handler = handler_class.__new__(handler_class)
                 handler.path = "/mcp"
                 body = request.encode("utf-8")
                 handler.headers = {
-                    "Authorization": "Bearer test-placeholder",
+                    "Authorization": f"Bearer {api_key}",
                     "Content-Length": str(len(body)),
                 }
                 handler.rfile = BytesIO(body)
