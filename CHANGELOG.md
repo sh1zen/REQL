@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
+## [v0.3.0]
+
 - Support Tree-sitter through 0.27 and update grammar, PDF, and development dependencies. Select language pack and coverage releases compatible with Python 3.10.
 
-- Use one `YY.MM.DD` release version for packaging, parsers, and ranking. Define it in `src/config.py`.
+- Use one `MAJOR.MINOR.PATCH` release version for packaging, parsers, and ranking. Define it in `src/config.py`.
 - Package internal policy in `core.yaml`. Use `user.yaml` as the source of defaults and override permissions for project options.
 - Remove separate parser and chunking version overrides, duplicate cache fields, and the file-based defaults API. Compilation refreshes older cache snapshots when their fingerprints differ.
 - Remove the `cache.fingerprint_strategy` setting. Remove it from existing project configuration and overrides. File fingerprints use SHA-256.
@@ -40,7 +42,7 @@
 - Compare current project files with the latest REQL revision and verify source locally without version-control metadata.
 - Recover relevant failed approaches through the CLI, Python API and MCP, with source context that references matching engineering records.
 - Invalidate cached parser results when installed Tree-sitter grammar versions change. Entries with the former project-wide fingerprint rebuild on the next compile.
-- Publish tagged GitHub releases with notes from this changelog and attach a bundle containing the checked wheel and source distribution.
+- Publish tagged GitHub releases with notes from this changelog.
 
 ## [v0.2.0] - 2026-11-17
 

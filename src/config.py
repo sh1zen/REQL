@@ -1,6 +1,6 @@
 """REQL release version and sample project configuration."""
 
-VERSION = "26.11.24"
+VERSION = "0.3.0"
 
 # The sample contains only project overrides and examples.
 PROJECT_CONFIG_TEMPLATE = """\

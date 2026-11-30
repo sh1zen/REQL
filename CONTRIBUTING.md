@@ -122,14 +122,16 @@ implementation idea. Include:
 ## Release Expectations
 
 Keep pending notes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
-For a release, set `VERSION` in `src/config.py` to the release date in `YY.MM.DD`
-format. Package metadata and the runtime both use that value. Move the
-release notes into `## [vYY.MM.DD] - YYYY-MM-DD`, leave `Unreleased` at the
-top, and commit the changes. For a release dated 2026-11-24, use these commands.
+For a release, set `VERSION` in `src/config.py` to the `MAJOR.MINOR.PATCH`
+version. Package metadata and the runtime both use that value. Move the
+release notes into a `## [vMAJOR.MINOR.PATCH]` section that matches the
+version and leave `Unreleased` at the top. Commit the changes. Use the
+version from `src/config.py` to create and push the tag.
 
 ```bash
-git tag -a v26.11.24 -m "REQL v26.11.24"
-git push origin v26.11.24
+tag=$(python -c 'from runpy import run_path; print("v" + run_path("src/config.py")["VERSION"])')
+git tag -a "$tag" -m "REQL $tag"
+git push origin "$tag"
 ```
 
 The **Release** workflow tests the tagged sources and publishes a GitHub Release

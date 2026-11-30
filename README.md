@@ -171,7 +171,7 @@ Readers can share a local store. Writes require exclusive access. Use
 
 ## Documentation
 
-REQL uses `YY.MM.DD` release versions defined in [src/config.py](src/config.py).
+REQL uses `MAJOR.MINOR.PATCH` release versions defined in [src/config.py](src/config.py).
 
 | Guide | Use it to |
 | --- | --- |
