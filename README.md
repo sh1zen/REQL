@@ -172,7 +172,7 @@ Readers can share a local store. Writes require exclusive access. Use
 
 ## Documentation
 
-REQL uses `MAJOR.MINOR.PATCH` release versions defined in [src/config.py](src/config.py).
+Release builds take their version from the Git tag. See the [release procedure](CONTRIBUTING.md#release-expectations).
 
 | Guide | Use it to |
 | --- | --- |

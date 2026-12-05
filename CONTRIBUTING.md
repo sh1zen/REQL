@@ -121,23 +121,38 @@ implementation idea. Include:
 
 ## Release Expectations
 
-Keep pending notes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
-For a release, set `VERSION` in `src/config.py` to the `MAJOR.MINOR.PATCH`
-version. Package metadata and the runtime both use that value. Move the
-release notes into a `## [vMAJOR.MINOR.PATCH]` section that matches the
-version and leave `Unreleased` at the top. Commit the changes. Use the
-version from `src/config.py` to create and push the tag.
+### Configure publishing once
+
+In the GitHub repository settings, create the `pypi` environment. Set its
+deployment policy to **Selected branches and tags** and allow tags that match
+`v*`. In the [PyPI publishing settings](https://pypi.org/manage/project/reql/settings/publishing/)
+for `reql`, add a [GitHub Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+with owner `sh1zen`, repository `REQL`, workflow `release.yml`, and environment `pypi`.
+
+### Publish a version
+
+Commit the release changes. Create and push a tag in `vMAJOR.MINOR.PATCH` format.
+For example, to publish version `3.0.1`, run these commands.
 
 ```bash
-tag=$(python -c 'from runpy import run_path; print("v" + run_path("src/config.py")["VERSION"])')
-git tag -a "$tag" -m "REQL $tag"
-git push origin "$tag"
+git tag -a v3.0.1 -m "REQL v3.0.1"
+git push origin v3.0.1
 ```
 
-The **Release** workflow tests the tagged sources and publishes a GitHub Release
-with the matching changelog section as release notes. A missing, empty or
-duplicate notes section stops the release. You can also run **Release** manually
-in GitHub Actions with an existing tag.
+The **Release** workflow writes the tagged version to `src/config.py` in its
+checkout. The package metadata and runtime use that value. Leave the version
+in the repository unchanged. The workflow tests the tagged sources and builds
+the wheel and source distribution. It publishes the same files to PyPI and
+attaches them to the GitHub Release.
+
+Keep pending notes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+Move notes into a matching `## [vMAJOR.MINOR.PATCH]` section to use them on
+GitHub. If that section is absent, GitHub generates the release notes. An empty
+or duplicate matching section stops the workflow.
+
+Run **Release** manually with an existing tag to create a GitHub Release.
+PyPI publishing runs when GitHub receives the tag push. If one publish job
+fails, rerun the failed jobs from that workflow run.
 
 ## Communication
 

@@ -1,7 +1,7 @@
 # Storage
 
-REQL 0.3.0 continues to read the existing block format. Keep the canonical
-graph in place and run `reql project compile` to rebuild derived edges and
+Keep the canonical graph in place when you upgrade REQL. Run
+`reql project compile` to rebuild derived edges and
 record the current file manifest. The compiler invalidates older parser and
 resolver fingerprints automatically. Use the same REQL version for all writers
 to a graph when upgrading. The separate test evidence sidecar uses the

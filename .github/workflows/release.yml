@@ -45,16 +45,24 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Check package version
+      - name: Set package version from tag
         run: |
           python - <<'PY'
           import os
-          from runpy import run_path
+          import re
+          from pathlib import Path
 
-          tag = os.environ["RELEASE_TAG"]
-          version = run_path("src/config.py")["VERSION"]
-          if tag != f"v{version}":
-              raise SystemExit(f"Tag {tag} does not match REQL version {version}.")
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
+          config = Path("src/config.py")
+          source, count = re.subn(
+              r'^VERSION = "[0-9]+\.[0-9]+\.[0-9]+"$',
+              f'VERSION = "{version}"',
+              config.read_text(encoding="utf-8"),
+              flags=re.MULTILINE,
+          )
+          if count != 1:
+              raise SystemExit("src/config.py must define VERSION exactly once.")
+          config.write_text(source, encoding="utf-8", newline="\n")
           PY
 
       - name: Extract release notes
@@ -69,8 +77,11 @@ jobs:
               changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
               heading = rf"^## \[{re.escape(tag)}\](?: - [0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}})?[ \t]*$"
               sections = list(re.finditer(heading, changelog, re.MULTILINE))
-              if len(sections) != 1:
-                  raise ValueError(f"CHANGELOG.md must contain exactly one section for {tag}.")
+              if not sections:
+                  print(f"GitHub will generate release notes for {tag}.")
+                  raise SystemExit(0)
+              if len(sections) > 1:
+                  raise ValueError(f"CHANGELOG.md contains duplicate sections for {tag}.")
 
               body = changelog[sections[0].end():]
               next_heading = re.search(r"^## ", body, re.MULTILINE)
@@ -78,7 +89,9 @@ jobs:
               if not notes.strip():
                   raise ValueError(f"CHANGELOG.md has no release notes for {tag}.")
 
-              Path("release-notes.md").write_text(notes + "\n", encoding="utf-8", newline="\n")
+              output = Path("release/release-notes.md")
+              output.parent.mkdir(exist_ok=True)
+              output.write_text(notes + "\n", encoding="utf-8", newline="\n")
           except (OSError, ValueError) as error:
               raise SystemExit(str(error)) from None
           PY
@@ -89,13 +102,41 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
-      - name: Upload release notes
+      - name: Build and check distributions
+        run: |
+          python -m pip install build twine
+          python -m build --outdir release/dist
+          python -m twine check --strict release/dist/*.whl release/dist/*.tar.gz
+
+      - name: Upload release files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-notes
-          path: release-notes.md
+          name: release-files
+          path: release/
           if-no-files-found: error
           retention-days: 7
+
+  pypi-publish:
+    name: Publish to PyPI
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/reql/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: release
+
+      - name: Publish distributions
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: release/dist/
 
   github-release:
     name: Publish GitHub Release
@@ -104,15 +145,22 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download release notes
+      - name: Download release files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-notes
+          name: release-files
+          path: release
 
       - name: Create release
+        working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$RELEASE_TAG" --verify-tag \
-            --notes-file release-notes.md --title "REQL $RELEASE_TAG"
+          if [[ -f release-notes.md ]]; then
+            notes=(--notes-file release-notes.md)
+          else
+            notes=(--generate-notes)
+          fi
+          gh release create "$RELEASE_TAG" dist/*.whl dist/*.tar.gz --verify-tag \
+            "${notes[@]}" --title "REQL $RELEASE_TAG"

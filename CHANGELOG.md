@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v3.0.1]
+
 - Download and verify the HTML viewer on first use. Reuse the local cache and embed the viewer and its license notices in each HTML report.
 - Declare Apache 2.0 in the package metadata. Distribute the HTML viewer separately from the Python archives.
 
