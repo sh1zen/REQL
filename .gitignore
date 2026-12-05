@@ -16,4 +16,5 @@ dist/
 .reql/
 .pypirc
 AGENTS.md
+/.agents/
 /benchmark/

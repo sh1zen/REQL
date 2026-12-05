@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Download and verify the HTML viewer on first use. Reuse the local cache and embed the viewer and its license notices in each HTML report.
+- Declare Apache 2.0 in the package metadata. Distribute the HTML viewer separately from the Python archives.
+
 ## [v0.3.0]
 
 - Support Tree-sitter through 0.27 and update grammar, PDF, and development dependencies. Select language pack and coverage releases compatible with Python 3.10.

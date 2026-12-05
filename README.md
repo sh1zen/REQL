@@ -47,7 +47,7 @@ directories and `testing.suggestions.evidence_order` to rank test evidence.
 
 ## What you get
 
-| If you need toâ€¦ | REQL gives youâ€¦ |
+| If you need to… | REQL gives you… |
 | --- | --- |
 | Find where a change belongs | A focused working set with symbol names, file paths, line ranges, and current source excerpts when available. |
 | See what an interface change could affect | Views of indexed callers, imports, overrides, public entry points, serialization paths, and documentation references. |
@@ -129,8 +129,9 @@ a map with teammates.
 
 Project reports use the same scan and cache policy as compilation and surface
 scan failures before writing report files. They compute community and hub
-summaries in memory and leave the compiled graph unchanged. Interactive HTML
-exports include their viewer and work offline. Use `reporting` in `reql.conf`
+summaries in memory and leave the compiled graph unchanged. The first HTML
+export downloads and caches the viewer. Later exports can use the cache offline,
+and every exported HTML file includes the viewer. Use `reporting` in `reql.conf`
 to set the report directory and adjust list and graph detail limits.
 [Report settings](docs/CONFIGURATION.md#analysis-and-report-policies)
 
@@ -191,4 +192,10 @@ Interested in sponsoring ongoing maintenance or a specific feature? Start a
 conversation in [GitHub Discussions](https://github.com/sh1zen/reql/discussions).
 
 [Report an issue](https://github.com/sh1zen/reql/issues) | [Contribute](CONTRIBUTING.md) |
-[Changelog](CHANGELOG.md) | [License](LICENSE)
+[Changelog](CHANGELOG.md)
+
+## License
+
+REQL is licensed under the [Apache License 2.0](LICENSE).
+HTML reports include vis-network and its
+[third-party license notices](src/memory/reporting/html_viewer_notices.txt).

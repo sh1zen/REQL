@@ -11,6 +11,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from api import MemoryGraph
+from html_export_helpers import fake_viewer_download
 from memory.analysis import BridgeDetector, CentralityCalculator, SpecificityScorer
 from memory.artifacts.fingerprint import normalize_path, project_id
 from memory.config import ConfigError, default_config, load_effective_config, merge_config
@@ -220,6 +221,7 @@ class GraphPolicyTests(TestCase):
 
     def test_projection_settings_control_layers_and_explanations_follow_long_workflows(self) -> None:
         """Apply project roles and include every participant in a deep cyclic call chain."""
+        fake_viewer_download(self, self.storage.parent / "viewer" / "vis-network.min.cjs")
         source = self.root / "src" / "api" / "models" / "widget.py"
         source.parent.mkdir(parents=True)
         source.write_text("def calculate_total(): return 1\n", encoding="utf-8")
@@ -270,6 +272,7 @@ class GraphPolicyTests(TestCase):
 
     def test_graph_and_pipeline_share_uncapped_inferred_roots(self) -> None:
         """Cover disconnected cyclic workflows and carry the selected IDs into HTML."""
+        fake_viewer_download(self, self.storage.parent / "viewer" / "vis-network.min.cjs")
         codes = []
         for index in range(26):
             codes.append(f"def source_{index}(): return stage_{index}()\ndef stage_{index}(): return source_{index}()")

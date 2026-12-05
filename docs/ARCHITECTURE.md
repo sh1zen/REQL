@@ -223,8 +223,11 @@ marks outcomes and feedback cycles. Their typed results retain source
 locations through `MemoryGraph.explain_project` and `MemoryGraph.project_pipeline`.
 The workflow module supplies indexed entrypoint evidence, project-configured
 entry conventions and directed root selection to the pipeline and graph HTML
-export. The reporting layer owns display budgets
-and embeds its bundled browser assets at export time.
+export. The reporting layer owns display budgets and the browser asset cache.
+The HTML exporters share a loader that verifies the pinned viewer with SHA-256.
+On a cache miss, the loader downloads the viewer under a cache file lock and
+replaces the cache entry atomically after verification. Both exporters embed the
+viewer and its license notices in the generated HTML.
 See [repository explanation](CLI.md#repository-explanation) and
 [pipeline export](CLI.md#project-pipeline-export).
 

@@ -682,7 +682,7 @@ explicit output paths are resolved from the current directory. Existing files
 are replaced atomically and the command prints only the absolute output path.
 
 The HTML view embeds the projection data and the same vis-network 10.1.5
-runtime as the generic graph export. It opens offline and supports pan/zoom,
+runtime as the [generic graph export](#html-and-json-graph-export). It opens offline and supports pan/zoom,
 fit/reset, search, workflow and architectural-layer filters, and source-symbol
 inspection. Dense stages use taller columns, and long pipelines continue on
 additional rows. Mermaid output is a `flowchart LR` with shared components, observed
@@ -757,6 +757,14 @@ reql export --html --json --out reql-graph-out
 without an `.html` suffix receives `graph.html`. Add `--json` to write
 `graph.json` next to it, or use `--json` alone to write the complete graph to
 disk. The machine-readable export includes test nodes.
+
+Both HTML exporters download the pinned vis-network bundle on first use and
+verify its SHA-256. They share a per-user cache at `%LOCALAPPDATA%/reql/viewer`
+on Windows, `~/Library/Caches/reql/viewer` on macOS, and
+`$XDG_CACHE_HOME/reql/viewer` or `~/.cache/reql/viewer` on other systems.
+If the cache is missing or damaged, connect to the internet to generate an
+HTML export. Each exported HTML file embeds the viewer and opens offline.
+JSON and Mermaid exports do not need the viewer.
 
 The browser opens on detected entrypoints and uses the pipeline's root
 selection for inferred entrypoints on stored workflow relationships. When no

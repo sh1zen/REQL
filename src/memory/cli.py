@@ -1295,7 +1295,11 @@ def _handle_export(context: CommandContext) -> int:
     args = context.args
     payload = context.graph.export_json()
     if args.html:
-        html_path = write_graph_html(payload, _graph_html_path(args.out), config=context.config)
+        try:
+            html_path = write_graph_html(payload, _graph_html_path(args.out), config=context.config)
+        except OSError as exc:
+            print(f"Cannot write graph HTML: {exc}", file=sys.stderr)
+            return 1
         print(html_path)
         if args.json:
             json_path = html_path.with_name("graph.json")

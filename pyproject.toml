@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Relational Entities Query Language: a graph-native deterministic memory engine."
 readme = {file = "README.md", content-type = "text/markdown"}
 requires-python = ">=3.10"
-license = "MIT"
+license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{name = "sh1zen"}]
 keywords = [
@@ -102,7 +102,7 @@ agents = ["py.typed", "gen-skill.py"]
 api = ["py.typed"]
 memory = ["py.typed"]
 config = ["core.yaml", "user.yaml"]
-"memory.reporting" = ["vendor/vis-network.min.js", "vendor/vis-network.LICENSE-MIT"]
+"memory.reporting" = ["html_viewer_notices.txt"]
 mcp = ["py.typed"]
 
 [tool.coverage.run]

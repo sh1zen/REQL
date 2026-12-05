@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from html_export_helpers import fake_viewer_download
 from memory.artifacts.models import ScanError
 from memory.artifacts.options import CompilationOptions
 from memory.artifacts.scanner import ProjectScanner
@@ -101,6 +102,7 @@ export function verifyWidget() { return processWidget(); }
             self.assertIn((trace_test_path, "test/fixture"), {(row["path"], row["stage"]) for row in trace})
 
     def test_configured_entrypoint_agrees_across_explain_pipeline_and_html(self) -> None:
+        fake_viewer_download(self, self.storage.parent / "viewer" / "vis-network.min.cjs")
         self.write("jobs.py", """def calculate(): return 1
 def _main(): return calculate()
 def _helper(): return calculate()
@@ -318,6 +320,7 @@ export function run() { return tool() + worker(); }
             self.assertIn("Community analysis unavailable: store unavailable", reports.graph_report.read_text(encoding="utf-8"))
 
     def test_test_path_classification_agrees_in_summary_explain_and_export(self) -> None:
+        fake_viewer_download(self, self.storage.parent / "viewer" / "vis-network.min.cjs")
         self.write("src/widget.ts", "export function widget() { return 1; }\n")
         self.write("src/widget.test.helper.ts", "export function helper() { return 1; }\n")
         test_paths = {"src/widget.test.ts", "src/__tests__/widget.ts", "spec/widget.ts"}
